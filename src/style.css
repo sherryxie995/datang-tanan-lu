@@ -1,0 +1,174 @@
+/* ===== 国风字体（Google Fonts） ===== */
+@import url("https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink-950: #0d0b08;
+  --ink-900: #1a1612;
+  --paper-100: #f4ecd8;
+  --cinnabar: #9d2933;
+  --gold: #c9a961;
+
+  font-family: "Noto Serif SC", serif;
+  line-height: 1.7;
+  font-weight: 400;
+  color-scheme: dark;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: var(--ink-950);
+  color: var(--paper-100);
+  /* 水墨晕染 + 宣纸纹理底 */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(157, 41, 51, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(201, 169, 97, 0.06), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 80%, rgba(157, 41, 51, 0.05), transparent 50%);
+  background-attachment: fixed;
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(13, 11, 8, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 169, 97, 0.3);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 169, 97, 0.5);
+  background-clip: content-box;
+}
+
+@layer components {
+  /* 宣纸面板：浅色内容容器 */
+  .paper-panel {
+    @apply relative rounded-sm;
+    background-color: var(--paper-100);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(180, 150, 100, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(150, 120, 80, 0.06) 0%, transparent 40%);
+    color: #2a241d;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 0 60px rgba(180, 150, 100, 0.1);
+  }
+
+  /* 案牍面板：深色内容容器 */
+  .ink-panel {
+    @apply rounded-sm;
+    background-color: #1a1612;
+    background-image: linear-gradient(135deg, rgba(201, 169, 97, 0.04), transparent 60%);
+    border: 1px solid rgba(201, 169, 97, 0.15);
+  }
+
+  /* 古典双线边框 */
+  .classic-border {
+    border: 1px solid rgba(201, 169, 97, 0.4);
+    box-shadow: 0 0 0 1px rgba(201, 169, 97, 0.15), inset 0 0 0 3px var(--paper-100),
+      inset 0 0 0 4px rgba(157, 41, 51, 0.3);
+  }
+
+  /* 朱砂印章 */
+  .seal {
+    @apply inline-flex items-center justify-center font-kai text-paper-100;
+    background: linear-gradient(135deg, #c0392b, #7a1f28);
+    border: 2px solid #5c1620;
+    box-shadow: 0 2px 8px rgba(157, 41, 51, 0.5), inset 0 0 8px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.1em;
+  }
+
+  /* 朱砂主按钮 */
+  .btn-cinnabar {
+    @apply font-song transition-all duration-300;
+    background: linear-gradient(135deg, #9d2933, #7a1f28);
+    color: #f4ecd8;
+    border: 1px solid #5c1620;
+    box-shadow: 0 2px 12px rgba(157, 41, 51, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+  .btn-cinnabar:hover {
+    background: linear-gradient(135deg, #c0392b, #9d2933);
+    box-shadow: 0 4px 20px rgba(157, 41, 51, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+  .btn-cinnabar:active {
+    transform: translateY(0);
+  }
+
+  /* 次要按钮：宣纸底墨线描边 */
+  .btn-ghost {
+    @apply font-song transition-all duration-300;
+    background: rgba(244, 236, 216, 0.05);
+    color: #e8dcc0;
+    border: 1px solid rgba(201, 169, 97, 0.4);
+  }
+  .btn-ghost:hover {
+    background: rgba(244, 236, 216, 0.1);
+    border-color: rgba(201, 169, 97, 0.7);
+  }
+
+  /* 标签：卷轴样式 */
+  .scroll-tag {
+    @apply inline-flex items-center font-serif;
+    background: linear-gradient(90deg, rgba(201, 169, 97, 0.15), rgba(201, 169, 97, 0.05));
+    border-left: 2px solid #c9a961;
+    border-right: 2px solid #c9a961;
+    color: #dcc188;
+  }
+
+  /* 回纹分隔线 */
+  .fret-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(201, 169, 97, 0.4) 20%,
+      rgba(201, 169, 97, 0.4) 80%,
+      transparent
+    );
+    position: relative;
+  }
+  .fret-divider::before {
+    content: "❖";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #c9a961;
+    background: var(--ink-950);
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
+@layer utilities {
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+  }
+  /* 文字阴影：标题立体感 */
+  .text-glow-gold {
+    text-shadow: 0 0 20px rgba(201, 169, 97, 0.4), 0 2px 4px rgba(0, 0, 0, 0.8);
+  }
+  .text-glow-cinnabar {
+    text-shadow: 0 0 20px rgba(157, 41, 51, 0.5), 0 2px 4px rgba(0, 0, 0, 0.8);
+  }
+}
