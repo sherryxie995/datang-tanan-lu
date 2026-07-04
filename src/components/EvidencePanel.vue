@@ -2,27 +2,43 @@
 import { computed, ref } from 'vue'
 import { useCaseStore } from '@/stores/caseStore'
 import { useInferenceStore } from '@/stores/inferenceStore'
+import KnowledgeLinkPanel from './KnowledgeLinkPanel.vue'
 import type { Evidence } from '@/types'
-import { Search, Lock, KeyRound, FileText, MapPin, X, Plus } from 'lucide-vue-next'
+import { Search, Lock, KeyRound, FileText, MapPin, X, Plus, Filter, Sparkles } from 'lucide-vue-next'
 
 const cs = useCaseStore()
 const inf = useInferenceStore()
 
 const selected = ref<Evidence | null>(null)
+const searchQuery = ref('')
+const showKeyOnly = ref(false)
 
-const collected = computed(() => cs.collectedEvidences)
+const collected = computed(() => {
+  let result = cs.collectedEvidences
+  if (searchQuery.value) {
+    const q = searchQuery.value.toLowerCase()
+    result = result.filter((e) => 
+      e.name.toLowerCase().includes(q) || 
+      e.description.toLowerCase().includes(q)
+    )
+  }
+  if (showKeyOnly.value) {
+    result = result.filter((e) => e.isKey)
+  }
+  return result
+})
+
 const uncollectedCount = computed(
   () => cs.evidences.length - cs.collectedEvidences.length,
 )
 const keyCollectedCount = computed(
-  () => collected.value.filter((e) => e.isKey).length,
+  () => cs.collectedEvidences.filter((e) => e.isKey).length,
 )
 const keyTotalCount = computed(
   () => cs.evidences.filter((e) => e.isKey).length,
 )
 
 function addToBoard(ev: Evidence) {
-  // 添加证据节点到推理画板（若已存在则不重复）
   if (inf.nodes.some((n) => n.refId === ev.id)) return
   inf.addNode('evidence', ev.name, ev.id)
   selected.value = null
@@ -65,6 +81,27 @@ function credibilityColor(c: number) {
       <p class="font-serif text-[11px] text-paper-200/40 mt-2">
         询仵作、命捕快搜证、传唤嫌疑人出示证物，皆可得新证据。
       </p>
+
+      <!-- 搜索与筛选 -->
+      <div class="flex items-center gap-2 mt-3">
+        <div class="flex-1 relative">
+          <Search :size="12" class="absolute left-2 top-1/2 -translate-y-1/2 text-paper-200/40" />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="搜证物..."
+            class="w-full bg-ink-950/60 border border-gold-400/20 rounded-sm pl-6 pr-3 py-1.5 font-serif text-xs text-paper-200 focus:outline-none focus:border-cinnabar-500/60 placeholder:text-paper-200/30"
+          />
+        </div>
+        <button
+          class="btn-ghost px-2.5 py-1.5 rounded-sm text-xs flex items-center gap-1"
+          :class="{ 'bg-cinnabar-600/30 border-cinnabar-500/60': showKeyOnly }"
+          @click="showKeyOnly = !showKeyOnly"
+        >
+          <KeyRound :size="12" />
+          关键
+        </button>
+      </div>
     </div>
 
     <!-- 证据网格 -->
@@ -186,6 +223,8 @@ function credibilityColor(c: number) {
           <p class="font-serif text-ink-800 leading-loose text-[15px] mb-5">
             {{ selected.description }}
           </p>
+
+          <KnowledgeLinkPanel :evidence-id="selected.id" />
 
           <div class="flex items-center justify-between mb-5">
             <div>

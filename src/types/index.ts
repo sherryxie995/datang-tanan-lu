@@ -25,6 +25,20 @@ export interface Evidence {
   source: string
   collected: boolean
   revealOrder: number // 搜证顺序
+  sceneId?: string // 所在场景
+  scenePosition?: { x: number; y: number } // 在场景中的位置（百分比）
+  knowledgePointIds?: string[] // 关联的知识点ID（知识即谜题）
+}
+
+export interface Scene {
+  id: string
+  caseId: string
+  name: string
+  description: string
+  backgroundImage?: string
+  evidenceIds: string[]
+  searchable: boolean
+  searched: boolean
 }
 
 export type AgentRole = '提刑官' | '仵作' | '捕快' | '历史顾问'
@@ -74,11 +88,17 @@ export interface Solution {
 
 export type NpcAttitude = 'deny' | 'evasive' | 'cooperative' | 'confess'
 
+export type NpcEmotion = 'calm' | 'nervous' | 'fearful' | 'angry' | 'desperate' | 'defeated'
+
 export interface NpcState {
   id: string
   trustScore: number // 0-100
   disclosedFacts: string[]
   attitude: NpcAttitude
+  emotion: NpcEmotion // 当前情绪状态
+  evidenceReactions: Record<string, string> // 对每个证据的反应记录
+  questionsAnswered: number // 已回答问题数
+  isCornered: boolean // 是否已被逼入死角
 }
 
 // ===== 对话 =====
@@ -189,4 +209,29 @@ export interface UserProfile {
   level: number
   score: number
   isAnonymous: boolean
+  completedCases: string[]
+  achievements: Achievement[]
+  totalKnowledgePoints: number
+}
+
+// ===== 成就 =====
+
+export interface Achievement {
+  id: string
+  title: string
+  description: string
+  icon: string
+  unlocked: boolean
+  unlockedAt?: number
+}
+
+// ===== 排行榜 =====
+
+export interface LeaderboardEntry {
+  rank: number
+  userId: string
+  nickname: string
+  title: string
+  score: number
+  completedCases: number
 }

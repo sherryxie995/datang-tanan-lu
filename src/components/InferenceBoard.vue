@@ -118,12 +118,24 @@ const flowEdges = computed<Edge[]>(() =>
 )
 
 // 连线：在画布上拖拽连线时触发
+const relationInput = ref('')
+const connectingEdges = ref<{ source: string; target: string } | null>(null)
+
 onConnect((conn) => {
-  const relation = window.prompt('请输入此关联的关系（如：导致、出自、证其、动机、时间在……之后）：', '关联')
-  if (!relation) return
-  // inf.edges 是真相源，flowEdges 计算属性会自动同步至画布
-  inf.addEdge(conn.source, conn.target, relation)
+  connectingEdges.value = { source: conn.source, target: conn.target }
 })
+
+function confirmEdge(relation: string) {
+  if (!connectingEdges.value || !relation.trim()) return
+  inf.addEdge(connectingEdges.value.source, connectingEdges.value.target, relation.trim())
+  connectingEdges.value = null
+  relationInput.value = ''
+}
+
+function cancelEdge() {
+  connectingEdges.value = null
+  relationInput.value = ''
+}
 
 // 节点拖拽结束：回写位置
 onNodeDragStop(({ node }) => {
@@ -468,6 +480,52 @@ function submitJudging() {
             >
               <Gavel :size="14" class="inline mr-1" />
               提交判案
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- 关联关系输入弹层 -->
+    <transition name="modal">
+      <div
+        v-if="connectingEdges"
+        class="absolute inset-0 z-40 flex items-center justify-center p-6 bg-ink-950/80 backdrop-blur-sm"
+        @click.self="cancelEdge"
+      >
+        <div class="paper-panel classic-border max-w-md w-full p-6 animate-fade-up">
+          <div class="font-song text-xl text-gold-300 mb-4">输入关联关系</div>
+          <div class="font-serif text-sm text-ink-700 mb-4">请描述两节点之间的关系（如：导致、出自、证其、动机、时间在……之后）</div>
+          
+          <!-- 快捷关系 -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button
+              v-for="r in ['导致', '出自', '证其', '动机', '时间在...之后', '使用', '发现于', '指向']"
+              :key="r"
+              class="btn-ghost px-3 py-1.5 rounded-sm text-xs"
+              @click="confirmEdge(r)"
+            >
+              {{ r }}
+            </button>
+          </div>
+
+          <!-- 自定义输入 -->
+          <input
+            v-model="relationInput"
+            type="text"
+            placeholder="或自定义输入..."
+            class="w-full bg-ink-950/60 border border-gold-400/20 rounded-sm px-3 py-2 font-serif text-paper-100 text-sm focus:outline-none focus:border-cinnabar-500/60"
+            @keydown.enter="confirmEdge(relationInput)"
+          />
+
+          <div class="flex gap-3 mt-4">
+            <button class="btn-ghost flex-1 py-2 rounded-sm font-song" @click="cancelEdge">取消</button>
+            <button
+              class="btn-cinnabar flex-1 py-2 rounded-sm font-song"
+              :disabled="!relationInput.trim()"
+              @click="confirmEdge(relationInput)"
+            >
+              确认关联
             </button>
           </div>
         </div>

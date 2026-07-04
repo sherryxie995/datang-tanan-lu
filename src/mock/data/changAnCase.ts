@@ -6,6 +6,7 @@ import type {
   Citation,
   Solution,
   QuizQuestion,
+  Scene,
 } from '@/types'
 
 // ===== 案件 =====
@@ -29,21 +30,74 @@ export const changAnCase: Case = {
   cover: '夜堂烛影，案上残酒，银针泛黑',
 }
 
+// ===== 场景 =====
+export const changAnScenes: Scene[] = [
+  {
+    id: 'scene-study',
+    caseId: 'chang-an-poison',
+    name: '书房',
+    description: '王员外暴亡之所。案几之上残酒未干，烛台尚有余蜡。东墙书架摆满古籍，案下有抽屉数个。后门通往侧室，后窗临花园。',
+    evidenceIds: ['ev-wine', 'ev-divorce'],
+    searchable: true,
+    searched: false,
+  },
+  {
+    id: 'scene-side',
+    caseId: 'chang-an-poison',
+    name: '侧室',
+    description: '书房后侧小室，供休息之用。内有榻一张、小桌一张。墙角置药炉一具，旁有药碗若干。',
+    evidenceIds: ['ev-bowl'],
+    searchable: true,
+    searched: false,
+  },
+  {
+    id: 'scene-bedroom',
+    caseId: 'chang-an-poison',
+    name: '王夫人卧房',
+    description: '王夫人起居之所。内有妆奁、衣柜、卧床。窗下有梳妆台，铜镜一面，脂粉盒数个。',
+    evidenceIds: ['ev-arsenic'],
+    searchable: true,
+    searched: false,
+  },
+  {
+    id: 'scene-window',
+    caseId: 'chang-an-poison',
+    name: '后窗花园',
+    description: '书房后窗之外，有小花园一座。时值深秋，草木凋零。泥地之上有半枚鞋印，窗栓已朽。',
+    evidenceIds: ['ev-footprint'],
+    searchable: true,
+    searched: false,
+  },
+  {
+    id: 'scene-autopsy',
+    caseId: 'chang-an-poison',
+    name: '仵作验尸房',
+    description: '县衙停尸房，仵作在此验尸。置木板一张，上覆白布。仵作工具一应俱全，银针、醋瓶、竹片等罗列案头。',
+    evidenceIds: ['ev-livor', 'ev-needle'],
+    searchable: true,
+    searched: false,
+  },
+]
+
 // ===== 证据 =====
 // key: 尸斑、药碗、砒霜包、休书草稿
 // 干扰: 毒酒杯（银针假阳性）
+// knowledgePointIds: 关联的知识点，知识即谜题——需掌握这些知识才能正确解读证据
 export const changAnEvidences: Evidence[] = [
   {
     id: 'ev-wine',
     caseId: 'chang-an-poison',
-    name: '毒酒杯',
+    name: '沾有毒物的素酒杯',
     description:
-      '案上倾倒之酒杯，残酒微浑。仵作以银针试之，针端变黑。众皆言砒霜中毒，然《洗冤集录》载，银针遇硫亦黑，未必砒霜。',
+      '一个普通的青铜素酒杯，杯底残留有淡淡的银灰色粉末。微闻有异味，疑似剧毒砒霜，需交由仵作进一步验毒。按《洗冤集录》之法，银针试之变黑，然银针遇硫亦黑，不可遽断为砒霜。',
     isKey: false,
     credibility: 45,
     source: '案发现场·书案',
-    collected: true,
+    collected: false,
     revealOrder: 1,
+    sceneId: 'scene-study',
+    scenePosition: { x: 45, y: 60 },
+    knowledgePointIds: ['kp-needle'],
   },
   {
     id: 'ev-livor',
@@ -56,6 +110,9 @@ export const changAnEvidences: Evidence[] = [
     source: '仵作验尸报告',
     collected: false,
     revealOrder: 2,
+    sceneId: 'scene-autopsy',
+    scenePosition: { x: 50, y: 45 },
+    knowledgePointIds: ['kp-livor', 'kp-autopsy'],
   },
   {
     id: 'ev-bowl',
@@ -68,6 +125,9 @@ export const changAnEvidences: Evidence[] = [
     source: '现场搜证·侧室',
     collected: false,
     revealOrder: 3,
+    sceneId: 'scene-side',
+    scenePosition: { x: 60, y: 70 },
+    knowledgePointIds: ['kp-arsenic', 'kp-needle'],
   },
   {
     id: 'ev-arsenic',
@@ -80,6 +140,9 @@ export const changAnEvidences: Evidence[] = [
     source: '捕快搜查·王夫人卧房',
     collected: false,
     revealOrder: 4,
+    sceneId: 'scene-bedroom',
+    scenePosition: { x: 35, y: 40 },
+    knowledgePointIds: ['kp-arsenic'],
   },
   {
     id: 'ev-divorce',
@@ -92,6 +155,9 @@ export const changAnEvidences: Evidence[] = [
     source: '现场搜证·书案抽屉',
     collected: false,
     revealOrder: 5,
+    sceneId: 'scene-study',
+    scenePosition: { x: 30, y: 75 },
+    knowledgePointIds: ['kp-law'],
   },
   {
     id: 'ev-footprint',
@@ -104,6 +170,9 @@ export const changAnEvidences: Evidence[] = [
     source: '捕快勘查·后窗',
     collected: false,
     revealOrder: 6,
+    sceneId: 'scene-window',
+    scenePosition: { x: 25, y: 80 },
+    knowledgePointIds: [],
   },
   {
     id: 'ev-needle',
@@ -116,6 +185,9 @@ export const changAnEvidences: Evidence[] = [
     source: '仵作工具',
     collected: true,
     revealOrder: 7,
+    sceneId: 'scene-autopsy',
+    scenePosition: { x: 70, y: 65 },
+    knowledgePointIds: ['kp-needle'],
   },
 ]
 

@@ -59,6 +59,24 @@ const attitudeColor: Record<string, string> = {
   confess: 'text-paper-100',
 }
 
+const emotionText: Record<string, string> = {
+  calm: '镇定',
+  nervous: '紧张',
+  fearful: '恐惧',
+  angry: '愤怒',
+  desperate: '绝望',
+  defeated: '崩溃',
+}
+
+const emotionColor: Record<string, string> = {
+  calm: 'text-emerald-400',
+  nervous: 'text-gold-400',
+  fearful: 'text-amber-400',
+  angry: 'text-cinnabar-400',
+  desperate: 'text-purple-400',
+  defeated: 'text-paper-100',
+}
+
 function scrollToBottom() {
   nextTick(() => {
     const el = scrollRef.value
@@ -218,6 +236,15 @@ const suspectNpcs = computed(() => cs.npcs.filter((n) => n.isSuspect))
         </div>
         <span class="font-song" :class="attitudeColor[activeNpcState.attitude]">
           · {{ attitudeText[activeNpcState.attitude] }}
+        </span>
+        <span class="font-song" :class="emotionColor[activeNpcState.emotion]">
+          · {{ emotionText[activeNpcState.emotion] }}
+        </span>
+        <span
+          v-if="activeNpcState.isCornered"
+          class="seal h-4 w-4 font-kai text-[8px] animate-pulse"
+        >
+          危
         </span>
       </div>
     </div>

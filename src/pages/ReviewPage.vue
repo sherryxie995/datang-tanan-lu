@@ -5,8 +5,7 @@ import { useCaseStore } from '@/stores/caseStore'
 import { useUserStore } from '@/stores/userStore'
 import { changAnQuiz } from '@/mock/data/changAnCase'
 import type { Verdict, KnowledgePoint, QuizQuestion } from '@/types'
-import {
-  Gavel,
+import { Gavel,
   Trophy,
   BookOpen,
   ScrollText,
@@ -17,6 +16,8 @@ import {
   Sparkles,
   Home,
   RotateCcw,
+  Share2,
+  Download,
 } from 'lucide-vue-next'
 
 const props = defineProps<{ caseId: string }>()
@@ -95,6 +96,21 @@ function retry() {
 }
 function goCases() {
   router.push('/cases')
+}
+
+function shareKnowledgeCard() {
+  const kpTitles = knowledgePoints.value.map((kp, i) => `${['一', '二', '三', '四', '五'][i]}、${kp.title}`).join('\n')
+  const text = `【大唐探案录】我已破获「${verdict.value?.truth.culprit}」一案，习得 ${knowledgePoints.value.length} 则古籍知识：\n\n${kpTitles}\n\n总评 ${verdict.value?.total} 分 · ${verdict.value?.title}\n\n来挑战你的探案能力！`
+  
+  if (navigator.share) {
+    navigator.share({
+      title: '大唐探案录 - 古籍知识卡片',
+      text: text,
+    })
+  } else {
+    navigator.clipboard.writeText(text)
+    alert('知识卡片已复制到剪贴板')
+  }
 }
 </script>
 
@@ -187,12 +203,21 @@ function goCases() {
 
       <!-- 知识卡片 -->
       <div class="mb-8">
-        <div class="flex items-center gap-2 mb-5">
-          <BookOpen :size="20" class="text-gold-400" />
-          <h2 class="font-song text-2xl text-gold-300">古籍知识卡片</h2>
-          <span class="font-serif text-sm text-paper-200/50">
-            已习得 {{ knowledgePoints.length }} 则
-          </span>
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-2">
+            <BookOpen :size="20" class="text-gold-400" />
+            <h2 class="font-song text-2xl text-gold-300">古籍知识卡片</h2>
+            <span class="font-serif text-sm text-paper-200/50">
+              已习得 {{ knowledgePoints.length }} 则
+            </span>
+          </div>
+          <button
+            class="btn-ghost px-4 py-2 rounded-sm flex items-center gap-2"
+            @click="shareKnowledgeCard"
+          >
+            <Share2 :size="14" />
+            <span class="font-serif text-sm">分享知识卡片</span>
+          </button>
         </div>
 
         <div class="space-y-3">

@@ -125,6 +125,9 @@ export const useChatStore = defineStore('chat', () => {
 
   function handleReplySideEffects(reply: import('@/types').AgentReply) {
     const cs = useCaseStore()
+    const npc = cs.npcs.find((n) => n.id === reply.agentId)
+    const isSuspect = npc?.isSuspect
+
     // 收集证据（disclosedFact 以 collect: 开头）
     if (reply.disclosedFact?.startsWith('collect:')) {
       const evId = reply.disclosedFact.slice('collect:'.length)
@@ -141,6 +144,17 @@ export const useChatStore = defineStore('chat', () => {
         cs.updateNpcState(reply.agentId, {
           disclosedFacts: [...cur.disclosedFacts, reply.disclosedFact],
         })
+      }
+    }
+    // 记录问题回答次数（针对嫌疑人）
+    if (isSuspect) {
+      cs.incrementQuestions(reply.agentId)
+    }
+    // 记录证据反应（如果是出示证据）
+    if (reply.intent === '出示证据' && isSuspect) {
+      const evidenceId = reply.message.match(/出示:(\w+)/)?.[1]
+      if (evidenceId) {
+        cs.recordEvidenceReaction(reply.agentId, evidenceId, reply.message.substring(0, 50))
       }
     }
   }

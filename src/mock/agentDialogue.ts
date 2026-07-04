@@ -297,6 +297,10 @@ function suspectReply(
     trustScore: 15,
     disclosedFacts: [],
     attitude: 'deny' as const,
+    emotion: 'calm' as const,
+    evidenceReactions: {},
+    questionsAnswered: 0,
+    isCornered: false,
   }
 
   if (npcId === 'npc-wife') return wifeReply(message, state, ctx)
@@ -481,6 +485,10 @@ function presentEvidenceReply(
     trustScore: 15,
     disclosedFacts: [],
     attitude: 'deny' as const,
+    emotion: 'calm' as const,
+    evidenceReactions: {},
+    questionsAnswered: 0,
+    isCornered: false,
   }
   const evidence = ctx.evidences.find((e) => e.id === evidenceId)
   const effect = EVIDENCE_TRUST_EFFECT[npcId]?.[evidenceId] ?? 0

@@ -3,15 +3,46 @@ import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCaseStore } from '@/stores/caseStore'
 import DifficultyStars from '@/components/DifficultyStars.vue'
-import { BookOpen, Lock, Clock, Lightbulb } from 'lucide-vue-next'
+import { BookOpen, Lock, Clock, Lightbulb, Filter, X } from 'lucide-vue-next'
 
 const cs = useCaseStore()
 const filterDifficulty = ref<number | null>(null)
+const filterBook = ref<string | null>(null)
+const filterKpCount = ref<number | null>(null)
+
+const allBooks = computed(() => {
+  const books = new Set<string>()
+  for (const c of cs.cases) {
+    for (const b of c.books) {
+      books.add(b)
+    }
+  }
+  return Array.from(books)
+})
 
 const filteredCases = computed(() => {
-  if (filterDifficulty.value === null) return cs.cases
-  return cs.cases.filter((c) => c.difficulty === filterDifficulty.value)
+  let result = cs.cases
+  if (filterDifficulty.value !== null) {
+    result = result.filter((c) => c.difficulty === filterDifficulty.value)
+  }
+  if (filterBook.value !== null) {
+    result = result.filter((c) => c.books.includes(filterBook.value!))
+  }
+  if (filterKpCount.value !== null) {
+    result = result.filter((c) => c.knowledgePointCount >= filterKpCount.value!)
+  }
+  return result
 })
+
+const hasFilters = computed(() => 
+  filterDifficulty.value !== null || filterBook.value !== null || filterKpCount.value !== null
+)
+
+function clearFilters() {
+  filterDifficulty.value = null
+  filterBook.value = null
+  filterKpCount.value = null
+}
 </script>
 
 <template>
@@ -29,22 +60,69 @@ const filteredCases = computed(() => {
     </div>
 
     <!-- 筛选 -->
-    <div class="flex justify-center gap-3 mb-10">
+    <div class="flex flex-wrap justify-center gap-3 mb-6">
+      <!-- 难度筛选 -->
+      <div class="flex gap-2">
+        <button
+          class="btn-ghost px-5 py-2 rounded-sm text-sm"
+          :class="{ '!bg-cinnabar-600/30 !text-gold-300 !border-gold-400': filterDifficulty === null }"
+          @click="filterDifficulty = null"
+        >
+          全部
+        </button>
+        <button
+          v-for="d in [3, 4, 5]"
+          :key="d"
+          class="btn-ghost px-5 py-2 rounded-sm text-sm"
+          :class="{ '!bg-cinnabar-600/30 !text-gold-300 !border-gold-400': filterDifficulty === d }"
+          @click="filterDifficulty = d"
+        >
+          {{ '★'.repeat(d) }} 难度
+        </button>
+      </div>
+
+      <!-- 古籍筛选 -->
+      <div class="flex items-center gap-2">
+        <span class="font-serif text-xs text-paper-200/50 flex items-center gap-1">
+          <BookOpen :size="12" />
+          古籍
+        </span>
+        <select
+          v-model="filterBook"
+          class="bg-ink-900/80 border border-gold-400/20 rounded-sm px-3 py-2 font-serif text-sm text-paper-200 focus:outline-none focus:border-cinnabar-500/60"
+        >
+          <option :value="null">全部古籍</option>
+          <option v-for="book in allBooks" :key="book" :value="book">
+            {{ book }}
+          </option>
+        </select>
+      </div>
+
+      <!-- 知识点数筛选 -->
+      <div class="flex items-center gap-2">
+        <span class="font-serif text-xs text-paper-200/50 flex items-center gap-1">
+          <Lightbulb :size="12" />
+          知识点
+        </span>
+        <select
+          v-model="filterKpCount"
+          class="bg-ink-900/80 border border-gold-400/20 rounded-sm px-3 py-2 font-serif text-sm text-paper-200 focus:outline-none focus:border-cinnabar-500/60"
+        >
+          <option :value="null">不限</option>
+          <option :value="3">≥3 个</option>
+          <option :value="4">≥4 个</option>
+          <option :value="5">≥5 个</option>
+        </select>
+      </div>
+
+      <!-- 清除筛选 -->
       <button
-        class="btn-ghost px-5 py-2 rounded-sm text-sm"
-        :class="{ '!bg-cinnabar-600/30 !text-gold-300 !border-gold-400': filterDifficulty === null }"
-        @click="filterDifficulty = null"
+        v-if="hasFilters"
+        class="btn-ghost px-3 py-2 rounded-sm text-sm flex items-center gap-1"
+        @click="clearFilters"
       >
-        全部
-      </button>
-      <button
-        v-for="d in [3, 4, 5]"
-        :key="d"
-        class="btn-ghost px-5 py-2 rounded-sm text-sm"
-        :class="{ '!bg-cinnabar-600/30 !text-gold-300 !border-gold-400': filterDifficulty === d }"
-        @click="filterDifficulty = d"
-      >
-        {{ '★'.repeat(d) }} 难度
+        <X :size="12" />
+        清除
       </button>
     </div>
 

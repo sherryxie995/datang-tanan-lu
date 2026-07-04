@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCaseStore } from '@/stores/caseStore'
 import { useChatStore } from '@/stores/chatStore'
@@ -7,14 +7,17 @@ import { useInferenceStore } from '@/stores/inferenceStore'
 import ChatPanel from '@/components/ChatPanel.vue'
 import EvidencePanel from '@/components/EvidencePanel.vue'
 import InferenceBoard from '@/components/InferenceBoard.vue'
+import ScenePanel from '@/components/ScenePanel.vue'
 import DifficultyStars from '@/components/DifficultyStars.vue'
 import {
   ChevronLeft,
   MessageSquare,
   FileText,
   Sparkles,
+  MapPin,
   Clock,
   KeyRound,
+  Save,
 } from 'lucide-vue-next'
 
 const props = defineProps<{ caseId: string }>()
@@ -23,20 +26,40 @@ const cs = useCaseStore()
 const chat = useChatStore()
 const inf = useInferenceStore()
 
-type Tab = 'chat' | 'evidence' | 'inference'
+type Tab = 'chat' | 'evidence' | 'inference' | 'scene'
 const activeTab = ref<Tab>('chat')
 
 const tabs = [
   { key: 'chat' as Tab, label: '问话', icon: MessageSquare },
+  { key: 'scene' as Tab, label: '搜证', icon: MapPin },
   { key: 'evidence' as Tab, label: '证据', icon: FileText },
   { key: 'inference' as Tab, label: '推理', icon: Sparkles },
 ]
+
+const elapsedSeconds = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
   cs.loadCase(props.caseId)
   chat.initCase(props.caseId)
   inf.reset()
+  elapsedSeconds.value = 0
+  timer = setInterval(() => {
+    elapsedSeconds.value++
+  }, 1000)
 })
+
+onUnmounted(() => {
+  if (timer) {
+    clearInterval(timer)
+  }
+})
+
+const formatTime = (seconds: number) => {
+  const mins = Math.floor(seconds / 60)
+  const secs = seconds % 60
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+}
 
 const caseData = computed(() => cs.activeCase)
 const collectedCount = computed(() => cs.collectedEvidences.length)
@@ -70,10 +93,10 @@ function back() {
               </h1>
               <DifficultyStars v-if="caseData" :difficulty="caseData.difficulty" />
             </div>
-            <div class="font-serif text-xs text-paper-200/50 flex items-center gap-3 mt-0.5">
+            <div class="font-serif text-xs text-paper-200/50 flex items-center gap-4 mt-0.5">
               <span class="flex items-center gap-1">
-                <Clock :size="11" />
-                预计 {{ caseData?.recommendedMinutes }} 分钟
+                <Clock :size="11" class="text-gold-400/60" />
+                {{ formatTime(elapsedSeconds) }} / {{ caseData?.recommendedMinutes }}分钟
               </span>
               <span class="flex items-center gap-1">
                 <KeyRound :size="11" class="text-cinnabar-400" />
@@ -125,6 +148,9 @@ function back() {
     <main class="flex-1 min-h-0 relative">
       <div v-show="activeTab === 'chat'" class="absolute inset-0">
         <ChatPanel />
+      </div>
+      <div v-show="activeTab === 'scene'" class="absolute inset-0">
+        <ScenePanel />
       </div>
       <div v-show="activeTab === 'evidence'" class="absolute inset-0">
         <EvidencePanel />

@@ -4,7 +4,7 @@ import { useRouter, RouterLink } from 'vue-router'
 import { useCaseStore } from '@/stores/caseStore'
 import DifficultyStars from '@/components/DifficultyStars.vue'
 import NpcAvatar from '@/components/NpcAvatar.vue'
-import { BookOpen, Skull, Users, MapPin, Lightbulb, ChevronLeft, Play } from 'lucide-vue-next'
+import { BookOpen, Skull, Users, MapPin, Lightbulb, ChevronLeft, Play, Star, Trophy, Award } from 'lucide-vue-next'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -28,6 +28,7 @@ const suspects = computed(() =>
       name: npc?.name || '',
       identity: npc?.identity || '',
       note: npc?.intro || '',
+      avatarColor: npc?.avatarColor || '#c9a961',
     }
   }),
 )
@@ -39,6 +40,14 @@ const knowledgePreview = [
   '砒霜之毒',
   '唐律妻杀夫罪加一等',
 ]
+
+const scenes = computed(() => [
+  { id: 'scene-study', name: '书房', desc: '王员外暴亡之所，案几之上残酒未干' },
+  { id: 'scene-side', name: '侧室', desc: '书房后侧小室，供休息之用' },
+  { id: 'scene-bedroom', name: '王夫人卧房', desc: '王夫人起居之所' },
+  { id: 'scene-window', name: '后窗花园', desc: '书房后窗之外，有小花园一座' },
+  { id: 'scene-autopsy', name: '仵作验尸房', desc: '县衙停尸房，仵作在此验尸' },
+])
 
 function startCase() {
   router.push(`/play/${props.id}`)
@@ -157,12 +166,47 @@ function startCase() {
     </div>
 
     <!-- 调查地点 -->
-    <div class="ink-panel p-6 mb-10 flex items-center gap-4">
-      <MapPin :size="22" class="text-gold-400" />
-      <div>
-        <div class="font-song text-paper-100">调查地点</div>
-        <div class="font-serif text-sm text-paper-200/60">
-          王员外书房、侧室、王夫人卧房、后窗、仵作验尸房
+    <div class="ink-panel p-8 mb-8">
+      <div class="flex items-center gap-3 mb-6">
+        <MapPin :size="22" class="text-gold-400" />
+        <h3 class="font-song text-2xl text-gold-300">调查地点</h3>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div
+          v-for="scene in scenes"
+          :key="scene.id"
+          class="paper-panel p-4 rounded-sm"
+        >
+          <div class="flex items-center gap-2 mb-1">
+            <span class="seal h-6 w-6 font-kai text-[9px]">{{ scene.name[0] }}</span>
+            <span class="font-song text-ink-800">{{ scene.name }}</span>
+          </div>
+          <p class="font-serif text-xs text-ink-600/70">{{ scene.desc }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 奖励 -->
+    <div class="ink-panel p-8 mb-10">
+      <div class="flex items-center gap-3 mb-6">
+        <Trophy :size="22" class="text-gold-400" />
+        <h3 class="font-song text-2xl text-gold-300">完成奖励</h3>
+      </div>
+      <div class="grid grid-cols-3 gap-6">
+        <div class="text-center">
+          <div class="seal h-12 w-12 font-kai text-lg mx-auto mb-2">分</div>
+          <div class="font-kai text-2xl text-cinnabar-400">100</div>
+          <div class="font-serif text-xs text-paper-200/50">基础积分</div>
+        </div>
+        <div class="text-center">
+          <div class="seal h-12 w-12 font-kai text-lg mx-auto mb-2">知</div>
+          <div class="font-kai text-2xl text-gold-400">{{ caseData.knowledgePointCount }}</div>
+          <div class="font-serif text-xs text-paper-200/50">古籍知识点</div>
+        </div>
+        <div class="text-center">
+          <div class="seal h-12 w-12 font-kai text-lg mx-auto mb-2">誉</div>
+          <div class="font-kai text-2xl text-emerald-400">称号</div>
+          <div class="font-serif text-xs text-paper-200/50">明镜高悬</div>
         </div>
       </div>
     </div>
